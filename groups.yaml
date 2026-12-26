@@ -1,0 +1,131 @@
+# Names for what can be done on GitHub, for use in rules. An entry is a method and
+# a path of the REST API, mutation:NAME or query:NAME of the GraphQL API, or the
+# name of another group. The configuration can add groups and replace these.
+read: ["GET /**", "HEAD /**", "query:*", "POST /markdown", "POST /markdown/raw"]
+write: ["POST /**", "PUT /**", "PATCH /**", "DELETE /**", "mutation:*"]
+
+# What is about the person or is sensitive, although it only reads.
+private:
+  - GET /user/**
+  - GET /notifications/**
+  - GET /notifications
+  - GET /gists/**
+  - GET /gists
+  - GET /repos/*/*/keys/**
+  - GET /repos/*/*/keys
+  - GET /repos/*/*/hooks/**
+  - GET /repos/*/*/hooks
+  - GET /repos/*/*/*/secrets/**
+  - GET /repos/*/*/*/secrets
+  - GET /repos/*/*/actions/variables/**
+  - GET /repos/*/*/actions/variables
+  - GET /orgs/*/*/secrets/**
+  - GET /orgs/*/*/secrets
+
+comment:
+  - POST /repos/*/*/issues/*/comments
+  - PATCH /repos/*/*/issues/comments/*
+  - POST /repos/*/*/pulls/*/comments
+  - POST /repos/*/*/pulls/*/comments/*/replies
+  - PATCH /repos/*/*/pulls/comments/*
+  - POST /repos/*/*/commits/*/comments
+  - mutation:addComment
+  - mutation:updateIssueComment
+  - mutation:addDiscussionComment
+  - mutation:updateDiscussionComment
+  - mutation:addPullRequestReviewThreadReply
+  - mutation:addPullRequestReviewComment
+  - mutation:updatePullRequestReviewComment
+review:
+  - POST /repos/*/*/pulls/*/reviews
+  - PUT /repos/*/*/pulls/*/reviews/*
+  - POST /repos/*/*/pulls/*/reviews/*/events
+  - mutation:addPullRequestReview
+  - mutation:addPullRequestReviewThread
+  - mutation:updatePullRequestReview
+  - mutation:submitPullRequestReview
+resolve: ["mutation:resolveReviewThread", "mutation:unresolveReviewThread"]
+react:
+  - POST /repos/*/*/issues/*/reactions
+  - POST /repos/*/*/issues/comments/*/reactions
+  - POST /repos/*/*/pulls/comments/*/reactions
+  - mutation:addReaction
+label:
+  - POST /repos/*/*/issues/*/labels
+  - PUT /repos/*/*/issues/*/labels
+  - DELETE /repos/*/*/issues/*/labels/*
+  - DELETE /repos/*/*/issues/*/labels
+  - mutation:addLabelsToLabelable
+  - mutation:removeLabelsFromLabelable
+assign:
+  - POST /repos/*/*/issues/*/assignees
+  - DELETE /repos/*/*/issues/*/assignees
+  - mutation:addAssigneesToAssignable
+  - mutation:removeAssigneesFromAssignable
+  - mutation:replaceActorsForAssignable
+request-review:
+  - POST /repos/*/*/pulls/*/requested_reviewers
+  - DELETE /repos/*/*/pulls/*/requested_reviewers
+  - mutation:requestReviews
+  - mutation:requestReviewsByLogin
+issue:
+  - POST /repos/*/*/issues
+  - PATCH /repos/*/*/issues/*
+  - mutation:createIssue
+  - mutation:updateIssue
+  - mutation:closeIssue
+  - mutation:reopenIssue
+pull:
+  - POST /repos/*/*/pulls
+  - PATCH /repos/*/*/pulls/*
+  - mutation:createPullRequest
+  - mutation:updatePullRequest
+  - mutation:closePullRequest
+  - mutation:reopenPullRequest
+  - mutation:markPullRequestReadyForReview
+  - mutation:convertPullRequestToDraft
+merge:
+  - PUT /repos/*/*/pulls/*/merge
+  - POST /repos/*/*/merges
+  - mutation:mergePullRequest
+  - mutation:mergeBranch
+  - mutation:enablePullRequestAutoMerge
+  - mutation:disablePullRequestAutoMerge
+  - mutation:enqueuePullRequest
+  - mutation:dequeuePullRequest
+
+# Changes code without git, so the rules for pushes do not see it.
+code:
+  - PUT /repos/*/*/contents/**
+  - DELETE /repos/*/*/contents/**
+  - POST /repos/*/*/git/**
+  - PATCH /repos/*/*/git/**
+  - DELETE /repos/*/*/git/**
+  - PUT /repos/*/*/pulls/*/update-branch
+  - POST /repos/*/*/merge-upstream
+  - POST /repos/*/*/branches/*/rename
+  - mutation:createCommitOnBranch
+  - mutation:createRef
+  - mutation:updateRef
+  - mutation:updateRefs
+  - mutation:deleteRef
+  - mutation:updatePullRequestBranch
+  - mutation:revertPullRequest
+
+# Starts CI again.
+rerun:
+  - POST /repos/*/*/actions/runs/*/rerun
+  - POST /repos/*/*/actions/runs/*/rerun-failed-jobs
+  - POST /repos/*/*/actions/jobs/*/rerun
+  - POST /repos/*/*/actions/runs/*/cancel
+  - POST /repos/*/*/check-suites/*/rerequest
+  - POST /repos/*/*/check-runs/*/rerequest
+dispatch: ["POST /repos/*/*/actions/workflows/*/dispatches", "POST /repos/*/*/dispatches"]
+release:
+  - POST /repos/*/*/releases
+  - POST /repos/*/*/releases/**
+  - PATCH /repos/*/*/releases/**
+  - DELETE /repos/*/*/releases/**
+  - mutation:createRelease
+  - mutation:updateRelease
+  - mutation:deleteRelease

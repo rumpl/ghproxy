@@ -1,0 +1,21 @@
+query ($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    __typename
+    ... on Repository { nameWithOwner }
+    ... on Issue { number repository { nameWithOwner } }
+    ... on PullRequest { number repository { nameWithOwner } }
+    ... on IssueComment { issue { number } repository { nameWithOwner } }
+    ... on PullRequestReview { pullRequest { number } repository { nameWithOwner } }
+    ... on PullRequestReviewComment { pullRequest { number } repository { nameWithOwner } }
+    ... on PullRequestReviewThread { pullRequest { number } repository { nameWithOwner } }
+    ... on Discussion { number repository { nameWithOwner } }
+    ... on DiscussionComment { discussion { number repository { nameWithOwner } } }
+    ... on Label { repository { nameWithOwner } }
+    ... on Milestone { repository { nameWithOwner } }
+    ... on Ref { repository { nameWithOwner } }
+    ... on Commit { repository { nameWithOwner } }
+    ... on Release { repository { nameWithOwner } }
+    ... on CheckRun { repository { nameWithOwner } }
+    ... on CheckSuite { repository { nameWithOwner } }
+  }
+}

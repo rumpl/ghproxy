@@ -1,0 +1,45 @@
+# Everything is refused that no rule lets through. The first rule that fits decides.
+listen: 127.0.0.1:7012            # or unix:/tmp/gh.sock
+credential: {command: [gh, auth, token], refresh: 10m}   # or env, or file
+
+admin:                            # opens sessions: POST /sessions
+  listen: 127.0.0.1:7013
+  token: {env: GHPROXY_ADMIN}
+
+audit:
+  file: ~/.ghproxy/audit.jsonl
+  max_size: 50MB
+  keep: 5
+  required: true                  # no log, no writing
+  # skip_reads: true
+log_bodies: true
+
+# ask: {url: http://localhost:9000/ask, timeout: 5m}
+
+groups:                           # more in groups.yaml
+  talk: [comment, review, resolve, react]
+
+policies:
+  safe:
+    rules:
+      - {deny: private, message: "That is about the person, not the project."}
+      - {allow: read}
+
+  agent:
+    use: safe
+    rules:
+      - deny: review
+        body: {event: [APPROVE, REQUEST_CHANGES]}
+        message: Only comment. The decision is not yours.
+      - allow: talk
+        repos: "${repo}"
+        limit: {times: 30, per: 1h}
+        append: {body: "\n\n<!-- written by an agent for ${task} -->"}
+      - {allow: label, repos: "${repo}", numbers: "${pull}"}
+      - {ask: merge, repos: "${repo}"}
+      - {deny: [code, release], message: Use git.}
+
+  watch: {observe: true, use: agent}   # lets all through, logs what it would do
+
+# clients:                        # sessions that always exist
+#   - {name: bot, policy: safe, token: {env: BOT_TOKEN}}

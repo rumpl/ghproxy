@@ -1,0 +1,14 @@
+# The layers of ghproxy. `task lint` enforces this file.
+module: github.com/rumpl/ghproxy
+layers:
+  - name: Command
+    purpose: Reads flags and serves. It holds no logic of its own.
+    patterns: [cmd/...]
+    allows: [Proxy]
+  - name: Proxy
+    purpose: Understands the REST and GraphQL APIs of GitHub, and decides by rules.
+    patterns: ["."]
+    allows: [Gate]
+  - name: Gate
+    purpose: Sessions, rules, credentials and the audit log. It does not know GitHub.
+    patterns: [internal/gate]
