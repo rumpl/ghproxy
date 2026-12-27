@@ -22,6 +22,7 @@ type world struct {
 	got    []string // what reached GitHub, but lookups
 	events []Event
 	asked  *Question
+	reply  json.RawMessage
 }
 
 func newWorld(t *testing.T, rules string) *world {
@@ -79,7 +80,7 @@ func newWorld(t *testing.T, rules string) *world {
 		Audit: func(e Event) error { w.events = append(w.events, e); return nil },
 		Ask: func(_ context.Context, q Question) (Answer, error) {
 			w.asked = &q
-			return Answer{Message: "I asked."}, nil
+			return Answer{Message: "I asked.", Reply: w.reply}, nil
 		},
 	})
 	if err != nil {
@@ -196,6 +197,19 @@ func TestAskAndPerform(t *testing.T) {
 	}
 	if status, _, err := w.proxy.Perform(t.Context(), later); err != nil || status != 200 || len(w.got) != 1 || w.got[0] != `PUT /repos/o/r/pulls/5/merge {"merge_method":"squash"}` {
 		t.Errorf("got %d, %v, sent %q", status, err, w.got)
+	}
+}
+
+func TestReplyInsteadOfGitHub(t *testing.T) {
+	t.Parallel()
+	w := newWorld(t, rules)
+	w.reply = json.RawMessage(`{"merged":"later"}`)
+	rec := w.do("PUT", "/repos/o/r/pulls/5/merge", "{}")
+	if rec.Code != http.StatusOK || rec.Body.String() != `{"merged":"later"}` || len(w.got) != 0 {
+		t.Fatalf("got %d %s, sent %q", rec.Code, rec.Body, w.got)
+	}
+	if e := w.events[len(w.events)-1]; !e.Replied || e.Decision != "deny" || e.Status != http.StatusOK {
+		t.Errorf("the log says %+v", e)
 	}
 }
 

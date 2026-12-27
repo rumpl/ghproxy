@@ -32,6 +32,9 @@ type Event struct {
 	Operations []*Operation `json:"operations,omitempty"`
 	// Body is only there when the configuration wants it.
 	Body json.RawMessage `json:"body,omitempty"`
+	// Replied is set when the client got an answer that is not from GitHub, which
+	// knows nothing about the request.
+	Replied bool `json:"replied,omitempty"`
 }
 
 // Question is what somebody has to decide: whether to send a request. Perform
@@ -381,6 +384,7 @@ func (q *request) graph() {
 // settle writes a decision down and reports whether to go on. When not, it has
 // told the client.
 func (q *request) settle(v gate.Verdict) bool {
+	var reply json.RawMessage
 	e := &q.event
 	e.Rule, e.Message, e.Decision = v.Rule, v.Message, v.Action
 	if q.cfg.LogBodies && !q.reads {
@@ -397,6 +401,8 @@ func (q *request) settle(v gate.Verdict) bool {
 		}
 		if e.Message = cmp.Or(a.Message, v.Message, "The answer was no."); a.Allow {
 			e.Decision, e.Message = gate.Allow, a.Message
+		} else if len(a.Reply) > 0 {
+			reply, e.Replied = a.Reply, true
 		}
 	}
 	if e.Decision == gate.Deny {
@@ -410,6 +416,12 @@ func (q *request) settle(v gate.Verdict) bool {
 	}
 	if e.Decision == gate.Allow {
 		return true
+	}
+	if e.Replied {
+		q.w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		n, err := q.w.Write(reply)
+		q.done(http.StatusOK, int64(n), err)
+		return false
 	}
 	answer(q.w, http.StatusForbidden, e.Message)
 	q.done(http.StatusForbidden, 0, nil)

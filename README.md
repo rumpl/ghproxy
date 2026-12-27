@@ -43,7 +43,9 @@ curl -H "Authorization: Bearer $GHPROXY_ADMIN" localhost:7013/sessions \
 
 `DELETE /sessions` with `{"token": "..."}` ends one. In Go: `ghproxy.New`, `Open` or
 `OpenWith`, `CloseSession`. `Options.Ask` decides about what a rule wants to ask, and
-`Perform` sends it later if the answer takes longer than the client waits.
+`Perform` sends it later if the answer takes longer than the client waits. An answer with a
+`Reply` goes to the client as if GitHub had said it, and GitHub gets nothing: for a pull
+request that you want to keep and open later, for example. The audit log has `replied` then.
 
 ## What to know
 

@@ -14,6 +14,9 @@ import (
 type Answer struct {
 	Allow   bool   `json:"allow"`
 	Message string `json:"message,omitempty"`
+	// Reply is what the client gets instead of a refusal, as if the server had
+	// said it. Nothing is sent there. It does not count when Allow is set.
+	Reply json.RawMessage `json:"reply,omitempty"`
 }
 
 // Webhook asks somebody by posting the question as JSON. The response is the
